@@ -112,7 +112,7 @@ const appendLibraryLink = (
   if (!originalContainer) return;
 
   const container = originalContainer.cloneNode(true) as HTMLElement;
-  container.removeChild(container.children[1]);
+  container.children[0].removeChild(container.children[0].children[1]);
   container.children[0].classList.remove('col-span-2');
   container.children[0].classList.add('col-span-3');
   const link = container.getElementsByTagName('a')[0];
