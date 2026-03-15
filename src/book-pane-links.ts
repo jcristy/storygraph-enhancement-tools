@@ -61,6 +61,10 @@ type BookData = {
   title: string;
   author: string;
 };
+// Some examples of different challenges:
+// - https://app.thestorygraph.com/books/bb52e01c-93b4-4497-bcf5-bec48d0eec24 audiobook author w/narrator
+// - https://app.thestorygraph.com/books/0aad6e0b-85d1-4cbd-9176-c835525cc443 series is first element
+// - https://app.thestorygraph.com/books/685c5d9c-b954-4751-8473-bae439f3449e base case
 const getBookData = (bookPane: BookPane): BookData => {
   const pane = bookPane.getElementsByClassName(
     BOOK_INFO_CLASSNAME,
@@ -69,12 +73,29 @@ const getBookData = (bookPane: BookPane): BookData => {
     .split('\n')
     .map((data) => data.trim())
     .filter((data) => data);
+  // check if it's a series, if so remove it from info
+  if (hasChildLinkMatchingPattern(pane, /series/i)) {
+    info.shift();
+  }
   const title = info[0];
   const author = sanitizeAuthor(getAuthorFromParts(info));
   return {
     title: title.trim(),
     author: author.trim(),
   };
+};
+
+const hasChildLinkMatchingPattern = (
+  parentElement: HTMLElement,
+  pattern: RegExp,
+): boolean => {
+  const links = parentElement.querySelectorAll('a');
+  for (const link of links) {
+    if (link.href && pattern.test(link.href)) {
+      return true;
+    }
+  }
+  return false;
 };
 
 const getAuthorFromParts = (parts: string[]): string => {
